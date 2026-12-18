@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import "./App.css";
 import { api, getToken, setToken } from "./api";
 import { actionText, isRtl, languages, requirementText, statusText, text, type CopyKey } from "./i18n";
-import { inlinePair, Pair, Phrase } from "./Phrase";
+import { inlinePair, Pair } from "./Phrase";
 
 function en(k: CopyKey, vars?: Record<string, string | number>) {
   return text("en", k, vars);
@@ -266,10 +266,10 @@ function App() {
         <div className="side-scroll">
           {groups.map((group) => (
             <div className="side-group" key={group.key}>
-              <div className="side-label"><Phrase language={language} k={group.key} /></div>
+              <div className="side-label">{en(group.key)}</div>
               {group.items.map((item) => (
                 <button key={item.id} className={view === item.id ? "nav-link active" : "nav-link"} onClick={() => setView(item.id)}>
-                  <Phrase language={language} k={item.key} />
+                  {en(item.key)}
                   {item.id === "notifications" && unread > 0 && <span className="dot">{unread}</span>}
                 </button>
               ))}
