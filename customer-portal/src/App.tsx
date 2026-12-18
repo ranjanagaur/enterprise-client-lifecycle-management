@@ -96,13 +96,35 @@ function App() {
 
   useEffect(() => {
     if (!token) return;
-    loadWorkspace().catch((error: Error) => {
-      setMessage(error.message);
-      if (error.message.toLowerCase().includes("sign in")) {
+    let cancelled = false;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 20000);
+    api<Workspace>("/customer/workspace", { signal: controller.signal })
+      .then((data) => {
+        if (cancelled) return;
+        setWorkspace(data);
+        setLanguage(data.user.preferred_language || "en");
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        const aborted = error instanceof DOMException && error.name === "AbortError";
+        const detail = aborted
+          ? "The server took too long to answer. Sign in again."
+          : error instanceof Error
+            ? error.message
+            : "The workspace could not be opened.";
         setToken(null);
         setTokenState(null);
-      }
-    });
+        setWorkspace(null);
+        setMessage(detail);
+        setMode("login");
+      })
+      .finally(() => window.clearTimeout(timer));
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [token]);
 
   const signIn = async (event: FormEvent<HTMLFormElement>) => {
