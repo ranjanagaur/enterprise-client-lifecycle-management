@@ -72,14 +72,35 @@ function App() {
 
   useEffect(() => {
     if (!token) return;
-    loadLists().catch((reason: Error) => setError(reason.message));
+    let cancelled = false;
+    loadLists()
+      .catch((reason: unknown) => {
+        if (cancelled) return;
+        const detail = reason instanceof Error ? reason.message : "The review desk could not be opened.";
+        setError(detail);
+        setToken(null);
+        setTokenState(null);
+        setSummary(null);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [token, search, status]);
 
   useEffect(() => {
     if (!selected) return;
+    let cancelled = false;
     api<Detail>(`/employee/applications/${selected}`)
-      .then(setDetail)
-      .catch((reason: Error) => setError(reason.message));
+      .then((data) => {
+        if (!cancelled) setDetail(data);
+      })
+      .catch((reason: unknown) => {
+        if (cancelled) return;
+        setError(reason instanceof Error ? reason.message : "The application could not be opened.");
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [selected]);
 
   const openApplication = (id: number) => {

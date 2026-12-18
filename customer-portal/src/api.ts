@@ -19,11 +19,28 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
-  const response = await fetch(`${API_URL}${path}`, { ...options, headers });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const detail = (data as { detail?: unknown }).detail;
-    throw new Error(typeof detail === "string" ? detail : "The request could not be completed.");
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 20000);
+  const parent = options.signal;
+  if (parent) {
+    if (parent.aborted) controller.abort();
+    else parent.addEventListener("abort", () => controller.abort(), { once: true });
   }
-  return data as T;
+  try {
+    const response = await fetch(`${API_URL}${path}`, { ...options, headers, signal: controller.signal });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail = (data as { detail?: unknown }).detail;
+      throw new Error(typeof detail === "string" ? detail : "The request could not be completed.");
+    }
+    return data as T;
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      throw new Error("The server took too long to answer. Sign in again.");
+    }
+    if (error instanceof Error) throw error;
+    throw new Error("The server could not be reached.");
+  } finally {
+    window.clearTimeout(timer);
+  }
 }

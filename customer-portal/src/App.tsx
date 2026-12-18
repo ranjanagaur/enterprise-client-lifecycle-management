@@ -183,10 +183,6 @@ function App() {
     }
   };
 
-  if (token && !workspace) {
-    return <main className="gate-panel"><p>{en("opening")}</p></main>;
-  }
-
   if (!token || !workspace) {
     return (
       <div className="gate">
@@ -218,6 +214,7 @@ function App() {
                 <button className="btn" onClick={() => { setMode("register"); setMessage(""); }}>{en("register")}</button>
                 <button className="btn btn-ghost" onClick={() => { setMode("login"); setMessage(""); }}>{en("signIn")}</button>
               </div>
+              {message && <p className="form-message">{message}</p>}
             </section>
           ) : (
             <form className="auth-card" onSubmit={mode === "login" ? signIn : mode === "register" ? register : async (event) => {
