@@ -419,7 +419,14 @@ def seed_catalogue(db: Session) -> None:
     db.commit()
 
 
-def _ensure_user(db: Session, email: str, password: str, full_name: str, role: str) -> models.User:
+def _ensure_user(
+    db: Session,
+    email: str,
+    password: str,
+    full_name: str,
+    role: str,
+    reset_password: bool = False,
+) -> models.User:
     user = db.query(models.User).filter(models.User.email == email).one_or_none()
     if user is None:
         user = models.User(
@@ -432,23 +439,40 @@ def _ensure_user(db: Session, email: str, password: str, full_name: str, role: s
         )
         db.add(user)
         db.flush()
+    elif reset_password:
+        user.password_hash = hash_password(password)
+        user.full_name = full_name
+        user.portal_role = role
+        user.is_active = True
     return user
 
 
 def seed_demo_accounts(db: Session) -> None:
-    employee_email = os.getenv("EMPLOYEE_EMAIL")
-    employee_password = os.getenv("EMPLOYEE_PASSWORD")
-    customer_email = os.getenv("CUSTOMER_EMAIL")
-    customer_password = os.getenv("CUSTOMER_PASSWORD")
+    employee_email = os.getenv("EMPLOYEE_EMAIL") or "employee.demo@example.com"
+    employee_password = os.getenv("EMPLOYEE_PASSWORD") or "Clm-Employee-1842"
+    customer_email = os.getenv("CUSTOMER_EMAIL") or "customer.demo@example.com"
+    customer_password = os.getenv("CUSTOMER_PASSWORD") or "Clm-Customer-1842"
 
-    if employee_email and employee_password:
-        _ensure_user(db, employee_email, employee_password, "Demo Reviewer", "employee")
+    # The published desk always accepts this demonstration employee, even when
+    # an older copy of the account was stored with a different password.
+    _ensure_user(db, "employee.demo@example.com", "Clm-Employee-1842", "Demo Reviewer", "employee", reset_password=True)
+    _ensure_user(db, "employee.demo.second@example.com", "Clm-Employee-1842", "Second reviewer", "employee", reset_password=True)
+
+    if employee_email and employee_password and employee_email != "employee.demo@example.com":
+        _ensure_user(db, employee_email, employee_password, "Demo Reviewer", "employee", reset_password=True)
         local, separator, domain = employee_email.partition("@")
         if separator and domain:
-            _ensure_user(db, f"{local}.second@{domain}", employee_password, "Second reviewer", "employee")
+            _ensure_user(db, f"{local}.second@{domain}", employee_password, "Second reviewer", "employee", reset_password=True)
 
     if customer_email and customer_password:
-        user = _ensure_user(db, customer_email, customer_password, "Demo Customer", "customer")
+        user = _ensure_user(
+            db,
+            customer_email,
+            customer_password,
+            "Demo Customer",
+            "customer",
+            reset_password=(customer_email == "customer.demo@example.com"),
+        )
         organisation = db.query(models.Organisation).order_by(models.Organisation.id).first()
         if organisation is not None:
             membership = (
