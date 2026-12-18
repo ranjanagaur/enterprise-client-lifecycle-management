@@ -2,8 +2,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import "./App.css";
 import "./review.css";
 import { api, getToken, openDocument, setToken } from "./api";
+import { Payments } from "./Payments";
 
-type Page = "Dashboard" | "Applications" | "Review";
+type Page = "Dashboard" | "Applications" | "Review" | "Payments";
 
 type Summary = {
   total: number;
@@ -48,7 +49,7 @@ type Detail = {
   audit: { id: number; event: string; detail: string | null; created_at: string | null }[];
 };
 
-const navigation: Page[] = ["Dashboard", "Applications"];
+const navigation: Page[] = ["Dashboard", "Applications", "Payments"];
 
 function App() {
   const [token, setTokenState] = useState(getToken());
@@ -200,6 +201,8 @@ function App() {
         </header>
         <main className="dashboard-content">
           {error && <p className="form-message">{error}</p>}
+          {!summary && !error && <p>Opening the review desk. Stay on this page. If the server was asleep, this takes about a minute, then the desk opens on its own.</p>}
+          {page === "Payments" && <Payments />}
           {page === "Dashboard" && summary && (
             <>
               <div className="page-head">

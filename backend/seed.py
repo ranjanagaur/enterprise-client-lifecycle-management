@@ -443,6 +443,9 @@ def seed_demo_accounts(db: Session) -> None:
 
     if employee_email and employee_password:
         _ensure_user(db, employee_email, employee_password, "Demo Reviewer", "employee")
+        local, separator, domain = employee_email.partition("@")
+        if separator and domain:
+            _ensure_user(db, f"{local}.second@{domain}", employee_password, "Second reviewer", "employee")
 
     if customer_email and customer_password:
         user = _ensure_user(db, customer_email, customer_password, "Demo Customer", "customer")

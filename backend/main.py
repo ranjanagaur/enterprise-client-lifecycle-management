@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 
 from backend.database import SessionLocal, engine, Base
 from backend.foundation import attach_foundation_records, ensure_foundation_records
+from backend.payments import router as payments_router
 from backend.portal import create_customer_account, router as portal_router
 from backend.schema_updates import apply_schema_updates
 from backend.security import get_employee
@@ -50,6 +51,7 @@ app = FastAPI(
 )
 
 app.include_router(portal_router)
+app.include_router(payments_router)
 
 
 # --------------------------------------------------

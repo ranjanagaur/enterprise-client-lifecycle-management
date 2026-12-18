@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import "./App.css";
 import { api, getToken, setToken } from "./api";
 import { actionText, isRtl, languages, requirementText, statusText, text, type CopyKey } from "./i18n";
+import { Payments } from "./Payments";
 import { inlinePair, Pair } from "./Phrase";
 
 function en(k: CopyKey, vars?: Record<string, string | number>) {
@@ -17,6 +18,7 @@ type View =
   | "people"
   | "requests"
   | "notifications"
+  | "payments"
   | "settings";
 
 type Workspace = {
@@ -66,12 +68,12 @@ type QuestionnaireData = {
   sections: { id: number; title: string; english_title?: string; complete: boolean; questions: Question[] }[];
 };
 
-const groups: { key: CopyKey; items: { id: View; key: CopyKey }[] }[] = [
+const groups: { key: CopyKey; items: { id: View; key: CopyKey | "payments" }[] }[] = [
   { key: "workspaceGroup", items: [{ id: "dashboard", key: "dashboard" }] },
   { key: "onboardingGroup", items: [{ id: "profile", key: "profile" }, { id: "questionnaire", key: "questionnaire" }] },
   { key: "documentsGroup", items: [{ id: "company", key: "companyDocs" }, { id: "other", key: "otherDocs" }] },
   { key: "organisationGroup", items: [{ id: "people", key: "people" }] },
-  { key: "messagesGroup", items: [{ id: "requests", key: "requests" }, { id: "notifications", key: "notifications" }] },
+  { key: "messagesGroup", items: [{ id: "requests", key: "requests" }, { id: "notifications", key: "notifications" }, { id: "payments", key: "payments" }] },
   { key: "accountGroup", items: [{ id: "settings", key: "settings" }] },
 ];
 
@@ -97,9 +99,7 @@ function App() {
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 20000);
-    api<Workspace>("/customer/workspace", { signal: controller.signal })
+    api<Workspace>("/customer/workspace")
       .then((data) => {
         if (cancelled) return;
         setWorkspace(data);
@@ -107,23 +107,15 @@ function App() {
       })
       .catch((error: unknown) => {
         if (cancelled) return;
-        const aborted = error instanceof DOMException && error.name === "AbortError";
-        const detail = aborted
-          ? "The server took too long to answer. Sign in again."
-          : error instanceof Error
-            ? error.message
-            : "The workspace could not be opened.";
+        const detail = error instanceof Error ? error.message : "The workspace could not be opened.";
         setToken(null);
         setTokenState(null);
         setWorkspace(null);
         setMessage(detail);
         setMode("login");
       })
-      .finally(() => window.clearTimeout(timer));
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
-      controller.abort();
     };
   }, [token]);
 
@@ -182,6 +174,14 @@ function App() {
       setMessage(error instanceof Error ? error.message : text("en", "registrationFailed"));
     }
   };
+
+  if (token && !workspace && !message) {
+    return (
+      <main className="gate-panel">
+        <p>Opening your workspace. Stay on this page. If the server was asleep, this takes about a minute, then the workspace opens on its own.</p>
+      </main>
+    );
+  }
 
   if (!token || !workspace) {
     return (
@@ -288,7 +288,7 @@ function App() {
               <div className="side-label">{en(group.key)}</div>
               {group.items.map((item) => (
                 <button key={item.id} className={view === item.id ? "nav-link active" : "nav-link"} onClick={() => setView(item.id)}>
-                  {en(item.key)}
+                  {item.key === "payments" ? "Payments" : en(item.key)}
                   {item.id === "notifications" && unread > 0 && <span className="dot">{unread}</span>}
                 </button>
               ))}
@@ -331,7 +331,7 @@ function App() {
       <main className="workspace-main">
         <div className="page-head">
           <div>
-            <h1>{en(pageKey)}</h1>
+            <h1>{pageKey === "payments" ? "Payments" : en(pageKey)}</h1>
             {view === "dashboard" && <p>{en("welcome")}</p>}
           </div>
         </div>
@@ -343,6 +343,7 @@ function App() {
         {view === "people" && <People unlocked={workspace.progress.people_unlocked} />}
         {view === "requests" && <Requests />}
         {view === "notifications" && <Notifications items={workspace.notifications} onChanged={loadWorkspace} />}
+        {view === "payments" && <Payments />}
         {view === "settings" && <Settings onChanged={loadWorkspace} />}
         {message && <p className="form-message">{message}</p>}
       </main>

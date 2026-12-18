@@ -401,3 +401,26 @@ class RiskAssessment(Base):
     methodology = Column(String(80), nullable=False, default="demonstration")
     assessed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class PaymentInstruction(Base):
+    """Demonstration payment instruction. It does not move money."""
+
+    __tablename__ = "payment_instructions"
+
+    id = Column(Integer, primary_key=True)
+    organisation_id = Column(Integer, ForeignKey("organisations.id"), nullable=False, index=True)
+    application_id = Column(Integer, ForeignKey("onboarding_applications.id"), nullable=False, index=True)
+    reference = Column(String(40), unique=True, nullable=False)
+    beneficiary_name = Column(String(200), nullable=False)
+    currency = Column(String(3), nullable=False)
+    amount = Column(String(20), nullable=False)
+    source_label = Column(String(120), nullable=False)
+    status = Column(String(32), nullable=False, default="submitted", index=True)
+    flagged = Column(Boolean, nullable=False, default=False)
+    created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    first_approver_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    second_approver_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    screening_decision = Column(String(20), nullable=True)
+    screening_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
