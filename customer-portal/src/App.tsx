@@ -1,8 +1,12 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import "./App.css";
 import { api, getToken, setToken } from "./api";
-import { isRtl, languages, statusText, text, type CopyKey } from "./i18n";
-import { ActionPhrase, inlinePair, lines, Pair, Phrase, RequirementPhrase, StatusPhrase } from "./Phrase";
+import { actionText, isRtl, languages, requirementText, statusText, text, type CopyKey } from "./i18n";
+import { inlinePair, Pair, Phrase } from "./Phrase";
+
+function en(k: CopyKey, vars?: Record<string, string | number>) {
+  return text("en", k, vars);
+}
 
 type View =
   | "dashboard"
@@ -117,7 +121,7 @@ function App() {
       setToken(result.access_token);
       setTokenState(result.access_token);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : lines(language, "signInFailed"));
+      setMessage(error instanceof Error ? error.message : text("en", "signInFailed"));
     }
   };
 
@@ -126,7 +130,7 @@ function App() {
     const form = new FormData(event.currentTarget);
     const password = String(form.get("password") || "");
     if (password !== String(form.get("confirm_password") || "")) {
-      setMessage(lines(language, "passwordsMismatch"));
+      setMessage(text("en", "passwordsMismatch"));
       return;
     }
     setMessage("");
@@ -153,12 +157,12 @@ function App() {
       setTokenState(result.access_token);
       setMessage(`Organisation registered. Reference will appear on the overview. Client ${created.id}.`);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : lines(language, "registrationFailed"));
+      setMessage(error instanceof Error ? error.message : text("en", "registrationFailed"));
     }
   };
 
   if (token && !workspace) {
-    return <main className="gate-panel"><p><Phrase language={language} k="opening" /></p></main>;
+    return <main className="gate-panel"><p>{en("opening")}</p></main>;
   }
 
   if (!token || !workspace) {
@@ -168,29 +172,29 @@ function App() {
           <div className="brand">
             <span className="mark">E</span>
             <div>
-              <strong><Phrase language={language} k="brand" /></strong>
-              <small><Phrase language={language} k="portal" /></small>
+              <strong>{en("brand")}</strong>
+              <small>{en("portal")}</small>
             </div>
           </div>
           <div>
-            <h1><Phrase language={language} k="headline" /></h1>
-            <p><Phrase language={language} k="gateLead" /></p>
+            <h1>{en("headline")}</h1>
+            <p>{en("gateLead")}</p>
           </div>
           <ol className="steps">
-            <li><span>1</span><div><strong><Phrase language={language} k="stepAccount" /></strong><small><Phrase language={language} k="stepAccountHint" /></small></div></li>
-            <li><span>2</span><div><strong><Phrase language={language} k="stepQuestionnaire" /></strong><small><Phrase language={language} k="stepQuestionnaireHint" /></small></div></li>
-            <li><span>3</span><div><strong><Phrase language={language} k="stepDocuments" /></strong><small><Phrase language={language} k="stepDocumentsHint" /></small></div></li>
-            <li><span>4</span><div><strong><Phrase language={language} k="stepReview" /></strong><small><Phrase language={language} k="stepReviewHint" /></small></div></li>
+            <li><span>1</span><div><strong>{en("stepAccount")}</strong><small>{en("stepAccountHint")}</small></div></li>
+            <li><span>2</span><div><strong>{en("stepQuestionnaire")}</strong><small>{en("stepQuestionnaireHint")}</small></div></li>
+            <li><span>3</span><div><strong>{en("stepDocuments")}</strong><small>{en("stepDocumentsHint")}</small></div></li>
+            <li><span>4</span><div><strong>{en("stepReview")}</strong><small>{en("stepReviewHint")}</small></div></li>
           </ol>
         </aside>
         <main className="gate-panel">
           {mode === "home" ? (
             <section className="auth-card">
-              <h2><Phrase language={language} k="startApplication" /></h2>
-              <p className="lede"><Phrase language={language} k="demoNote" /></p>
+              <h2>{en("startApplication")}</h2>
+              <p className="lede">{en("demoNote")}</p>
               <div className="auth-actions">
-                <button className="btn" onClick={() => { setMode("register"); setMessage(""); }}><Phrase language={language} k="register" /></button>
-                <button className="btn btn-ghost" onClick={() => { setMode("login"); setMessage(""); }}><Phrase language={language} k="signIn" /></button>
+                <button className="btn" onClick={() => { setMode("register"); setMessage(""); }}>{en("register")}</button>
+                <button className="btn btn-ghost" onClick={() => { setMode("login"); setMessage(""); }}>{en("signIn")}</button>
               </div>
             </section>
           ) : (
@@ -212,31 +216,31 @@ function App() {
               });
               setMessage(`${result.message}${result.demonstration_reset_code ? ` Demonstration code: ${result.demonstration_reset_code}` : ""}`);
             }}>
-              <button type="button" className="btn-text" onClick={() => setMode("home")}><Phrase language={language} k="back" /></button>
-              <h2><Phrase language={language} k={mode === "login" ? "signIn" : mode === "register" ? "registerTitle" : "resetPassword"} /></h2>
+              <button type="button" className="btn-text" onClick={() => setMode("home")}>{en("back")}</button>
+              <h2>{en(mode === "login" ? "signIn" : mode === "register" ? "registerTitle" : "resetPassword")}</h2>
               {mode === "register" && (
                 <>
-                  <label><Phrase language={language} k="legalName" /><input name="company_name" required minLength={2} /></label>
-                  <label><Phrase language={language} k="tradingName" /><input name="trading_name" /></label>
-                  <label><Phrase language={language} k="registrationNumber" /><input name="registration_number" /></label>
-                  <label><Phrase language={language} k="countryOfIncorporation" /><input name="country" required /></label>
-                  <label><Phrase language={language} k="contactName" /><input name="contact_name" required /></label>
-                  <label><Phrase language={language} k="designation" /><input name="designation" /></label>
-                  <label><Phrase language={language} k="contactNumber" /><input name="contact_number" required minLength={7} /></label>
+                  <label>{en("legalName")}<input name="company_name" required minLength={2} /></label>
+                  <label>{en("tradingName")}<input name="trading_name" /></label>
+                  <label>{en("registrationNumber")}<input name="registration_number" /></label>
+                  <label>{en("countryOfIncorporation")}<input name="country" required /></label>
+                  <label>{en("contactName")}<input name="contact_name" required /></label>
+                  <label>{en("designation")}<input name="designation" /></label>
+                  <label>{en("contactNumber")}<input name="contact_number" required minLength={7} /></label>
                 </>
               )}
-              {mode !== "reset" && <label><Phrase language={language} k="businessEmail" /><input name={mode === "register" ? "business_email" : "email"} type="email" required /></label>}
-              {mode === "reset" && <label><Phrase language={language} k="businessEmail" /><input name="email" type="email" required /></label>}
-              {mode !== "reset" && <label><Phrase language={language} k="password" /><input name="password" type="password" required minLength={8} /></label>}
-              {mode === "register" && <label><Phrase language={language} k="confirmPassword" /><input name="confirm_password" type="password" required minLength={8} /></label>}
+              {mode !== "reset" && <label>{en("businessEmail")}<input name={mode === "register" ? "business_email" : "email"} type="email" required /></label>}
+              {mode === "reset" && <label>{en("businessEmail")}<input name="email" type="email" required /></label>}
+              {mode !== "reset" && <label>{en("password")}<input name="password" type="password" required minLength={8} /></label>}
+              {mode === "register" && <label>{en("confirmPassword")}<input name="confirm_password" type="password" required minLength={8} /></label>}
               {mode === "reset" && (
                 <>
-                  <label><Phrase language={language} k="resetCode" /><input name="token" /></label>
-                  <label><Phrase language={language} k="newPassword" /><input name="new_password" type="password" minLength={8} /></label>
+                  <label>{en("resetCode")}<input name="token" /></label>
+                  <label>{en("newPassword")}<input name="new_password" type="password" minLength={8} /></label>
                 </>
               )}
-              <button className="btn" type="submit"><Phrase language={language} k={mode === "login" ? "signIn" : mode === "register" ? "createAccount" : "continue"} /></button>
-              {mode === "login" && <button type="button" className="btn-text" onClick={() => setMode("reset")}><Phrase language={language} k="forgotPassword" /></button>}
+              <button className="btn" type="submit">{en(mode === "login" ? "signIn" : mode === "register" ? "createAccount" : "continue")}</button>
+              {mode === "login" && <button type="button" className="btn-text" onClick={() => setMode("reset")}>{en("forgotPassword")}</button>}
               {message && <p className="form-message">{message}</p>}
             </form>
           )}
@@ -255,8 +259,8 @@ function App() {
         <div className="brand">
           <span className="mark">E</span>
           <div>
-            <strong><Phrase language={language} k="brand" /></strong>
-            <small><Phrase language={language} k="portal" /></small>
+            <strong>{en("brand")}</strong>
+            <small>{en("portal")}</small>
           </div>
         </div>
         <div className="side-scroll">
@@ -282,7 +286,7 @@ function App() {
               setToken(null);
               setTokenState(null);
               setWorkspace(null);
-            }}><Phrase language={language} k="signOut" /></button>
+            }}>{en("signOut")}</button>
           </div>
         </div>
       </aside>
@@ -292,8 +296,8 @@ function App() {
           <strong>{workspace.organisation.legal_name}</strong>
         </div>
         <div className="top-actions">
-          <span className={`status ${workspace.application.status.replaceAll(" ", "-").toLowerCase()}`}><StatusPhrase language={language} status={workspace.application.status} /></span>
-          <select aria-label={text(language, "language")} value={language} onChange={async (event) => {
+          <span className={`status ${workspace.application.status.replaceAll(" ", "-").toLowerCase()}`}>{statusText("en", workspace.application.status)}</span>
+          <select aria-label={text("en", "language")} value={language} onChange={async (event) => {
             const next = event.target.value;
             const user = await api<{ preferred_language: string }>("/auth/language", {
               method: "PUT",
@@ -308,72 +312,72 @@ function App() {
       <main className="workspace-main">
         <div className="page-head">
           <div>
-            <h1><Phrase language={language} k={pageKey} /></h1>
-            {view === "dashboard" && <p><Phrase language={language} k="welcome" /></p>}
+            <h1>{en(pageKey)}</h1>
+            {view === "dashboard" && <p>{en("welcome")}</p>}
           </div>
         </div>
-        {view === "dashboard" && <Dashboard language={language} workspace={workspace} onOpen={setView} />}
-        {view === "profile" && <Profile language={language} workspace={workspace} onSaved={loadWorkspace} />}
+        {view === "dashboard" && <Dashboard workspace={workspace} onOpen={setView} />}
+        {view === "profile" && <Profile workspace={workspace} onSaved={loadWorkspace} />}
         {view === "questionnaire" && <Questionnaire language={language} onChanged={loadWorkspace} />}
-        {view === "company" && <Documents language={language} category="company" requirements={workspace.requirements} onChanged={loadWorkspace} />}
-        {view === "other" && <Documents language={language} category="other" requirements={[]} onChanged={loadWorkspace} />}
-        {view === "people" && <People language={language} unlocked={workspace.progress.people_unlocked} />}
-        {view === "requests" && <Requests language={language} />}
-        {view === "notifications" && <Notifications language={language} items={workspace.notifications} onChanged={loadWorkspace} />}
-        {view === "settings" && <Settings language={language} onChanged={loadWorkspace} />}
+        {view === "company" && <Documents category="company" requirements={workspace.requirements} onChanged={loadWorkspace} />}
+        {view === "other" && <Documents category="other" requirements={[]} onChanged={loadWorkspace} />}
+        {view === "people" && <People unlocked={workspace.progress.people_unlocked} />}
+        {view === "requests" && <Requests />}
+        {view === "notifications" && <Notifications items={workspace.notifications} onChanged={loadWorkspace} />}
+        {view === "settings" && <Settings onChanged={loadWorkspace} />}
         {message && <p className="form-message">{message}</p>}
       </main>
     </div>
   );
 }
 
-function Dashboard({ language, workspace, onOpen }: { language: string; workspace: Workspace; onOpen: (view: View) => void }) {
+function Dashboard({ workspace, onOpen }: { workspace: Workspace; onOpen: (view: View) => void }) {
   const progress = workspace.progress;
   const organisation = workspace.organisation;
   const overall = Math.round((progress.profile_percent + progress.questionnaire_percent + (progress.documents_required ? (progress.documents_satisfied / progress.documents_required) * 100 : 0)) / 3);
   const tasks: { step: string; title: ReactNode; detail: ReactNode; state: ReactNode; view: View; enabled: boolean }[] = [
-    { step: "1", title: <Phrase language={language} k="profileTask" />, detail: <Phrase language={language} k="profileTaskDetail" />, state: <Phrase language={language} k="percentComplete" vars={{ n: progress.profile_percent }} />, view: "profile", enabled: true },
-    { step: "1", title: <Phrase language={language} k="questionnaireTask" />, detail: <ActionPhrase language={language} action={progress.next_action} />, state: <Phrase language={language} k="percentComplete" vars={{ n: progress.questionnaire_percent }} />, view: "questionnaire", enabled: true },
-    { step: "2", title: <Phrase language={language} k="companyTask" />, detail: <Phrase language={language} k="companyTaskDetail" />, state: <Phrase language={language} k="documentsOf" vars={{ done: progress.documents_satisfied, total: progress.documents_required }} />, view: "company", enabled: true },
-    { step: "2", title: <Phrase language={language} k="otherTask" />, detail: <Phrase language={language} k="otherTaskDetail" />, state: <Phrase language={language} k="optional" />, view: "other", enabled: true },
-    { step: "2", title: <Phrase language={language} k="peopleTask" />, detail: <Phrase language={language} k="peopleTaskDetail" />, state: <Phrase language={language} k={progress.people_unlocked ? "open" : "locked"} />, view: "people", enabled: progress.people_unlocked },
-    { step: "3", title: <Phrase language={language} k="requestsTask" />, detail: <Phrase language={language} k="requestsTaskDetail" />, state: progress.open_requests ? <Phrase language={language} k="requestsOpen" vars={{ n: progress.open_requests }} /> : <Phrase language={language} k="noneOpen" />, view: "requests", enabled: true },
+    { step: "1", title: en("profileTask"), detail: en("profileTaskDetail"), state: en("percentComplete", { n: progress.profile_percent }), view: "profile", enabled: true },
+    { step: "1", title: en("questionnaireTask"), detail: actionText("en", progress.next_action), state: en("percentComplete", { n: progress.questionnaire_percent }), view: "questionnaire", enabled: true },
+    { step: "2", title: en("companyTask"), detail: en("companyTaskDetail"), state: en("documentsOf", { done: progress.documents_satisfied, total: progress.documents_required }), view: "company", enabled: true },
+    { step: "2", title: en("otherTask"), detail: en("otherTaskDetail"), state: en("optional"), view: "other", enabled: true },
+    { step: "2", title: en("peopleTask"), detail: en("peopleTaskDetail"), state: en(progress.people_unlocked ? "open" : "locked"), view: "people", enabled: progress.people_unlocked },
+    { step: "3", title: en("requestsTask"), detail: en("requestsTaskDetail"), state: progress.open_requests ? en("requestsOpen", { n: progress.open_requests }) : en("noneOpen"), view: "requests", enabled: true },
   ];
   return (
     <div className="stack">
       <section className="panel entity">
         <div className="entity-head">
           <div>
-            <div className="kicker"><Phrase language={language} k="organisation" /></div>
+            <div className="kicker">{en("organisation")}</div>
             <h2>{organisation.legal_name}</h2>
           </div>
           <div>
             <div className="progress-line" aria-hidden="true"><span style={{ width: `${overall}%` }} /></div>
-            <small><Phrase language={language} k="overall" vars={{ n: overall }} /></small>
+            <small>{en("overall", { n: overall })}</small>
           </div>
         </div>
         <div className="entity-grid">
-          <div><span className="field-label"><Phrase language={language} k="country" /></span><div className="field-value">{organisation.country_of_incorporation}</div></div>
-          <div><span className="field-label"><Phrase language={language} k="registration" /></span><div className="field-value">{organisation.registration_number || "—"}</div></div>
-          <div><span className="field-label"><Phrase language={language} k="contact" /></span><div className="field-value">{organisation.contact_name}</div></div>
-          <div><span className="field-label"><Phrase language={language} k="email" /></span><div className="field-value">{organisation.business_email}</div></div>
-          <div><span className="field-label"><Phrase language={language} k="phone" /></span><div className="field-value">{organisation.contact_number}</div></div>
-          <div><span className="field-label"><Phrase language={language} k="application" /></span><div className="field-value">{workspace.application.reference}</div></div>
+          <div><span className="field-label">{en("country")}</span><div className="field-value">{organisation.country_of_incorporation}</div></div>
+          <div><span className="field-label">{en("registration")}</span><div className="field-value">{organisation.registration_number || "—"}</div></div>
+          <div><span className="field-label">{en("contact")}</span><div className="field-value">{organisation.contact_name}</div></div>
+          <div><span className="field-label">{en("email")}</span><div className="field-value">{organisation.business_email}</div></div>
+          <div><span className="field-label">{en("phone")}</span><div className="field-value">{organisation.contact_number}</div></div>
+          <div><span className="field-label">{en("application")}</span><div className="field-value">{workspace.application.reference}</div></div>
         </div>
       </section>
       <section className="panel">
         <div className="panel-head">
-          <h2><Phrase language={language} k="onboardingTasks" /></h2>
-          <span className="kicker"><StatusPhrase language={language} status={workspace.application.status} /></span>
+          <h2>{en("onboardingTasks")}</h2>
+          <span className="kicker">{statusText("en", workspace.application.status)}</span>
         </div>
         {["1", "2", "3"].map((step) => (
           <div className="step" key={step}>
-            <div className="step-title"><b>{step}</b><strong><Phrase language={language} k={step === "1" ? "accountStep" : step === "2" ? "evidenceStep" : "reviewStep"} /></strong></div>
+            <div className="step-title"><b>{step}</b><strong>{en(step === "1" ? "accountStep" : step === "2" ? "evidenceStep" : "reviewStep")}</strong></div>
             {tasks.filter((task) => task.step === step).map((task) => (
               <article className="task" key={task.view}>
                 <div><strong>{task.title}</strong><small>{task.detail}</small></div>
                 <span className="status">{task.state}</span>
-                <button className="btn" disabled={!task.enabled} onClick={() => onOpen(task.view)}><Phrase language={language} k={task.enabled ? "open" : "locked"} /></button>
+                <button className="btn" disabled={!task.enabled} onClick={() => onOpen(task.view)}>{en(task.enabled ? "open" : "locked")}</button>
               </article>
             ))}
           </div>
@@ -383,7 +387,7 @@ function Dashboard({ language, workspace, onOpen }: { language: string; workspac
   );
 }
 
-function Profile({ language, workspace, onSaved }: { language: string; workspace: Workspace; onSaved: () => Promise<void> }) {
+function Profile({ workspace, onSaved }: { workspace: Workspace; onSaved: () => Promise<void> }) {
   const organisation = workspace.organisation;
   return (
     <form className="panel form-grid" onSubmit={async (event) => {
@@ -401,17 +405,17 @@ function Profile({ language, workspace, onSaved }: { language: string; workspace
       });
       await onSaved();
     }}>
-      <label><Phrase language={language} k="legalName" /><input value={organisation.legal_name} readOnly /></label>
-      <label><Phrase language={language} k="tradingName" /><input name="trading_name" defaultValue={organisation.trading_name || ""} /></label>
-      <label><Phrase language={language} k="registrationNumber" /><input value={organisation.registration_number || ""} readOnly /></label>
-      <label><Phrase language={language} k="country" /><input value={organisation.country_of_incorporation} readOnly /></label>
-      <label><Phrase language={language} k="registeredAddress" /><textarea name="registered_address" defaultValue={organisation.registered_address || ""} /></label>
-      <label><Phrase language={language} k="principalPlace" /><textarea name="principal_place_of_business" defaultValue={organisation.principal_place_of_business || ""} /></label>
-      <label><Phrase language={language} k="contact" /><input value={organisation.contact_name} readOnly /></label>
-      <label><Phrase language={language} k="email" /><input value={organisation.business_email} readOnly /></label>
-      <label><Phrase language={language} k="phone" /><input name="contact_number" defaultValue={organisation.contact_number} /></label>
-      <label><Phrase language={language} k="designation" /><input name="designation" defaultValue={workspace.user.designation || ""} /></label>
-      <button className="btn" type="submit"><Phrase language={language} k="saveProfile" /></button>
+      <label>{en("legalName")}<input value={organisation.legal_name} readOnly /></label>
+      <label>{en("tradingName")}<input name="trading_name" defaultValue={organisation.trading_name || ""} /></label>
+      <label>{en("registrationNumber")}<input value={organisation.registration_number || ""} readOnly /></label>
+      <label>{en("country")}<input value={organisation.country_of_incorporation} readOnly /></label>
+      <label>{en("registeredAddress")}<textarea name="registered_address" defaultValue={organisation.registered_address || ""} /></label>
+      <label>{en("principalPlace")}<textarea name="principal_place_of_business" defaultValue={organisation.principal_place_of_business || ""} /></label>
+      <label>{en("contact")}<input value={organisation.contact_name} readOnly /></label>
+      <label>{en("email")}<input value={organisation.business_email} readOnly /></label>
+      <label>{en("phone")}<input name="contact_number" defaultValue={organisation.contact_number} /></label>
+      <label>{en("designation")}<input name="designation" defaultValue={workspace.user.designation || ""} /></label>
+      <button className="btn" type="submit">{en("saveProfile")}</button>
     </form>
   );
 }
@@ -429,7 +433,7 @@ function Questionnaire({ language, onChanged }: { language: string; onChanged: (
 
   useEffect(() => { load().catch((reason: Error) => setError(reason.message)); }, [language]);
 
-  if (!data) return <p>{error || <Phrase language={language} k="loadingQuestionnaire" />}</p>;
+  if (!data) return <p>{error || en("loadingQuestionnaire")}</p>;
   const section = data.sections.find((item) => item.id === sectionId) || data.sections[0];
 
   const collect = () => {
@@ -455,7 +459,7 @@ function Questionnaire({ language, onChanged }: { language: string; onChanged: (
       await load();
       await onChanged();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : lines(language, "saveFailed"));
+      setError(reason instanceof Error ? reason.message : text("en", "saveFailed"));
     }
   };
 
@@ -466,12 +470,12 @@ function Questionnaire({ language, onChanged }: { language: string; onChanged: (
           <button key={item.id} className={item.id === section?.id ? "active" : ""} onClick={() => setSectionId(item.id)}>
             <span>{String(index + 1).padStart(2, "0")}</span>
             <Pair language={language} english={item.english_title || item.title} translated={item.title} />
-            <small><Phrase language={language} k={item.complete ? "complete" : "open"} /></small>
+            <small>{en(item.complete ? "complete" : "open")}</small>
           </button>
         ))}
       </aside>
       <form className="panel" onSubmit={(event) => event.preventDefault()}>
-        <p className="notice"><Phrase language={language} k={data.translation_status === "demonstration" ? "demonstrationNotice" : "sampleNotice"} /></p>
+        <p className="notice">{en(data.translation_status === "demonstration" ? "demonstrationNotice" : "sampleNotice")}</p>
         <h2>{section && <Pair language={language} english={section.english_title || section.title} translated={section.title} />}</h2>
         {section?.questions.map((question) => (
           <label key={question.id} className="question">
@@ -481,7 +485,7 @@ function Questionnaire({ language, onChanged }: { language: string; onChanged: (
             {question.type === "date" && <input type="date" name={`q-${question.id}`} defaultValue={question.answer} disabled={!data.editable} />}
             {question.type === "single_choice" && (
               <select name={`q-${question.id}`} defaultValue={question.answer} disabled={!data.editable}>
-                <option value="">{inlinePair(language, text("en", "select"), text(language, "select"))}</option>
+                <option value="">{text("en", "select")}</option>
                 {question.options.map((option) => <option key={option.code} value={option.code}>{inlinePair(language, option.english_label || option.label, option.label)}</option>)}
               </select>
             )}
@@ -498,17 +502,17 @@ function Questionnaire({ language, onChanged }: { language: string; onChanged: (
           </label>
         ))}
         <div className="row-actions">
-          <button className="btn btn-ghost" type="button" onClick={() => save(false)} disabled={!data.editable}><Phrase language={language} k="save" /></button>
-          <button className="btn" type="button" onClick={() => save(true)} disabled={!data.editable}><Phrase language={language} k="submit" /></button>
+          <button className="btn btn-ghost" type="button" onClick={() => save(false)} disabled={!data.editable}>{en("save")}</button>
+          <button className="btn" type="button" onClick={() => save(true)} disabled={!data.editable}>{en("submit")}</button>
         </div>
-        <p><Pair language={language} english={text("en", "sectionProgress", { status: statusText("en", data.response_status), done: data.sections_complete, total: data.sections_total })} translated={text(language, "sectionProgress", { status: statusText(language, data.response_status), done: data.sections_complete, total: data.sections_total })} /></p>
+        <p>{text("en", "sectionProgress", { status: statusText("en", data.response_status), done: data.sections_complete, total: data.sections_total })}</p>
         {error && <p className="form-message">{error}</p>}
       </form>
     </div>
   );
 }
 
-function Documents({ language, category, requirements, onChanged }: { language: string; category: "company" | "other"; requirements: Workspace["requirements"]; onChanged: () => Promise<void> }) {
+function Documents({ category, requirements, onChanged }: { category: "company" | "other"; requirements: Workspace["requirements"]; onChanged: () => Promise<void> }) {
   const [rows, setRows] = useState<{ id: number; category: string; description: string | null; status: string; feedback: string | null; versions: { id: number; version_number: number; filename: string; uploaded_at: string | null }[] }[]>([]);
   const [error, setError] = useState("");
 
@@ -523,10 +527,10 @@ function Documents({ language, category, requirements, onChanged }: { language: 
     <div className="stack">
       {category === "company" && (
         <div className="panel">
-          <h2><Phrase language={language} k="companyChecklist" /></h2>
-          <p><Phrase language={language} k="checklistHint" /></p>
+          <h2>{en("companyChecklist")}</h2>
+          <p>{en("checklistHint")}</p>
           <ul className="checklist">
-            {requirements.map((item) => <li key={item.id} className={item.satisfied ? "done" : ""}><RequirementPhrase language={language} code={item.code || ""} fallback={item.name} /></li>)}
+            {requirements.map((item) => <li key={item.id} className={item.satisfied ? "done" : ""}>{requirementText("en", item.code || "", item.name)}</li>)}
           </ul>
         </div>
       )}
@@ -544,28 +548,28 @@ function Documents({ language, category, requirements, onChanged }: { language: 
           await load();
           await onChanged();
         } catch (reason) {
-          setError(reason instanceof Error ? reason.message : lines(language, "uploadFailed"));
+          setError(reason instanceof Error ? reason.message : text("en", "uploadFailed"));
         }
       }}>
-        <h2><Phrase language={language} k={category === "company" ? "uploadCompany" : "uploadOther"} /></h2>
-        {category === "other" && <label><Phrase language={language} k="description" /><input name="description" required /></label>}
+        <h2>{en(category === "company" ? "uploadCompany" : "uploadOther")}</h2>
+        {category === "other" && <label>{en("description")}<input name="description" required /></label>}
         {category === "company" && (
           <div className="choices">
-            {requirements.map((item) => <label key={item.id}><input type="checkbox" name="requirement" value={item.id} /><RequirementPhrase language={language} code={item.code || ""} fallback={item.name} /></label>)}
+            {requirements.map((item) => <label key={item.id}><input type="checkbox" name="requirement" value={item.id} />{requirementText("en", item.code || "", item.name)}</label>)}
           </div>
         )}
-        <label><Phrase language={language} k="file" /><input name="file" type="file" required /></label>
-        <button className="btn" type="submit"><Phrase language={language} k="upload" /></button>
+        <label>{en("file")}<input name="file" type="file" required /></label>
+        <button className="btn" type="submit">{en("upload")}</button>
         {error && <p className="form-message">{error}</p>}
       </form>
       <div className="panel">
-        <h2><Phrase language={language} k="uploadedFiles" /></h2>
-        {rows.length === 0 && <p><Phrase language={language} k="noDocuments" /></p>}
+        <h2>{en("uploadedFiles")}</h2>
+        {rows.length === 0 && <p>{en("noDocuments")}</p>}
         {rows.map((row) => (
           <article key={row.id} className="file-row">
             <div>
               <strong>{row.description || row.versions[0]?.filename}</strong>
-              <small><StatusPhrase language={language} status={row.status} />{row.feedback ? ` · ${row.feedback}` : ""}</small>
+              <small>{statusText("en", row.status)}{row.feedback ? ` · ${row.feedback}` : ""}</small>
             </div>
             <span>{row.versions[0] ? `v${row.versions[0].version_number}` : ""}</span>
           </article>
@@ -575,12 +579,12 @@ function Documents({ language, category, requirements, onChanged }: { language: 
   );
 }
 
-function People({ language, unlocked }: { language: string; unlocked: boolean }) {
+function People({ unlocked }: { unlocked: boolean }) {
   const [parties, setParties] = useState<{ id: number; party_type: string; full_name: string; ownership_percentage: string | null }[]>([]);
   const [error, setError] = useState("");
   const load = async () => setParties((await api<{ parties: typeof parties }>("/customer/parties")).parties);
   useEffect(() => { if (unlocked) load().catch((reason: Error) => setError(reason.message)); }, [unlocked]);
-  if (!unlocked) return <div className="panel"><h2><Phrase language={language} k="peopleLockedTitle" /></h2><p><Phrase language={language} k="peopleLockedBody" /></p></div>;
+  if (!unlocked) return <div className="panel"><h2>{en("peopleLockedTitle")}</h2><p>{en("peopleLockedBody")}</p></div>;
   return (
     <div className="stack">
       <form className="panel form-grid" onSubmit={async (event) => {
@@ -592,28 +596,28 @@ function People({ language, unlocked }: { language: string; unlocked: boolean })
           event.currentTarget.reset();
           await load();
         } catch (reason) {
-          setError(reason instanceof Error ? reason.message : lines(language, "personFailed"));
+          setError(reason instanceof Error ? reason.message : text("en", "personFailed"));
         }
       }}>
-        <label><Phrase language={language} k="people" />
+        <label>{en("people")}
           <select name="party_type">
-            <option value="director"><Phrase language={language} k="director" /></option>
-            <option value="beneficial_owner"><Phrase language={language} k="beneficialOwner" /></option>
-            <option value="key_controller"><Phrase language={language} k="keyController" /></option>
+            <option value="director">{en("director")}</option>
+            <option value="beneficial_owner">{en("beneficialOwner")}</option>
+            <option value="key_controller">{en("keyController")}</option>
           </select>
         </label>
-        <label><Phrase language={language} k="fullName" /><input name="full_name" required /></label>
-        <label><Phrase language={language} k="nationality" /><input name="nationality" /></label>
-        <label><Phrase language={language} k="relationship" /><input name="relationship_to_organisation" /></label>
-        <label><Phrase language={language} k="ownershipPercent" /><input name="ownership_percentage" /></label>
-        <button className="btn" type="submit"><Phrase language={language} k="addPerson" /></button>
+        <label>{en("fullName")}<input name="full_name" required /></label>
+        <label>{en("nationality")}<input name="nationality" /></label>
+        <label>{en("relationship")}<input name="relationship_to_organisation" /></label>
+        <label>{en("ownershipPercent")}<input name="ownership_percentage" /></label>
+        <button className="btn" type="submit">{en("addPerson")}</button>
         {error && <p className="form-message">{error}</p>}
       </form>
       <div className="panel">
         {parties.map((person) => (
           <article key={person.id} className="file-row">
             <strong>{person.full_name}</strong>
-            <span><Phrase language={language} k={person.party_type === "beneficial_owner" ? "beneficialOwner" : person.party_type === "key_controller" ? "keyController" : "director"} />{person.ownership_percentage ? ` · ${person.ownership_percentage}%` : ""}</span>
+            <span>{en(person.party_type === "beneficial_owner" ? "beneficialOwner" : person.party_type === "key_controller" ? "keyController" : "director")}{person.ownership_percentage ? ` · ${person.ownership_percentage}%` : ""}</span>
           </article>
         ))}
       </div>
@@ -621,13 +625,13 @@ function People({ language, unlocked }: { language: string; unlocked: boolean })
   );
 }
 
-function Requests({ language }: { language: string }) {
+function Requests() {
   const [rows, setRows] = useState<{ id: number; reference: string; description: string; status: string; due_date: string | null; replies: { message: string }[] }[]>([]);
   const load = async () => setRows((await api<{ requests: typeof rows }>("/customer/requests")).requests);
   useEffect(() => { load().catch(() => undefined); }, []);
   return (
     <div className="stack">
-      {rows.length === 0 && <div className="panel"><p><Phrase language={language} k="noRequests" /></p></div>}
+      {rows.length === 0 && <div className="panel"><p>{en("noRequests")}</p></div>}
       {rows.map((row) => (
         <form key={row.id} className="panel" onSubmit={async (event) => {
           event.preventDefault();
@@ -635,14 +639,14 @@ function Requests({ language }: { language: string }) {
           await api(`/customer/requests/${row.id}/reply`, { method: "POST", body: JSON.stringify({ message }) });
           await load();
         }}>
-          <p className="eyebrow">{row.reference} · <StatusPhrase language={language} status={row.status} /></p>
+          <p className="eyebrow">{row.reference} · {statusText("en", row.status)}</p>
           <h2>{row.description}</h2>
-          {row.due_date && <p><Phrase language={language} k="due" vars={{ date: row.due_date }} /></p>}
+          {row.due_date && <p>{en("due", { date: row.due_date })}</p>}
           {row.replies.map((reply, index) => <p key={index}>{reply.message}</p>)}
           {row.status !== "Closed" && (
             <>
-              <label><Phrase language={language} k="response" /><textarea name="message" required /></label>
-              <button className="btn" type="submit"><Phrase language={language} k="sendResponse" /></button>
+              <label>{en("response")}<textarea name="message" required /></label>
+              <button className="btn" type="submit">{en("sendResponse")}</button>
             </>
           )}
         </form>
@@ -651,21 +655,21 @@ function Requests({ language }: { language: string }) {
   );
 }
 
-function Notifications({ language, items, onChanged }: { language: string; items: Workspace["notifications"]; onChanged: () => Promise<void> }) {
+function Notifications({ items, onChanged }: { items: Workspace["notifications"]; onChanged: () => Promise<void> }) {
   return (
     <div className="panel">
-      {items.length === 0 && <p><Phrase language={language} k="noNotifications" /></p>}
+      {items.length === 0 && <p>{en("noNotifications")}</p>}
       {items.map((item) => (
         <article key={item.id} className="file-row">
           <div><strong>{item.title}</strong><small>{item.body}</small></div>
-          {!item.is_read && <button className="btn btn-ghost" onClick={async () => { await api(`/customer/notifications/${item.id}/read`, { method: "POST" }); await onChanged(); }}><Phrase language={language} k="markRead" /></button>}
+          {!item.is_read && <button className="btn btn-ghost" onClick={async () => { await api(`/customer/notifications/${item.id}/read`, { method: "POST" }); await onChanged(); }}>{en("markRead")}</button>}
         </article>
       ))}
     </div>
   );
 }
 
-function Settings({ language, onChanged }: { language: string; onChanged: () => Promise<void> }) {
+function Settings({ onChanged }: { onChanged: () => Promise<void> }) {
   const [message, setMessage] = useState("");
   return (
     <form className="panel form-grid" onSubmit={async (event) => {
@@ -676,18 +680,18 @@ function Settings({ language, onChanged }: { language: string; onChanged: () => 
           method: "POST",
           body: JSON.stringify({ current_password: form.get("current_password"), new_password: form.get("new_password") }),
         });
-        setMessage(lines(language, "passwordUpdated"));
+        setMessage(text("en", "passwordUpdated"));
         await onChanged();
       } catch (error) {
-        setMessage(error instanceof Error ? error.message : lines(language, "passwordFailed"));
+        setMessage(error instanceof Error ? error.message : text("en", "passwordFailed"));
       }
     }}>
-      <h2><Phrase language={language} k="password" /></h2>
-      <label><Phrase language={language} k="currentPassword" /><input name="current_password" type="password" required /></label>
-      <label><Phrase language={language} k="newPassword" /><input name="new_password" type="password" minLength={8} required /></label>
-      <button className="btn" type="submit"><Phrase language={language} k="updatePassword" /></button>
+      <h2>{en("password")}</h2>
+      <label>{en("currentPassword")}<input name="current_password" type="password" required /></label>
+      <label>{en("newPassword")}<input name="new_password" type="password" minLength={8} required /></label>
+      <button className="btn" type="submit">{en("updatePassword")}</button>
       {message && <p className="form-message">{message}</p>}
-      <p><Phrase language={language} k="help" /></p>
+      <p>{en("help")}</p>
     </form>
   );
 }
